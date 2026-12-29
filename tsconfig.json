@@ -26,6 +26,7 @@
     "apps/client/vite.config.ts",
     "packages/*/src",
     "tests",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "api"
   ]
 }

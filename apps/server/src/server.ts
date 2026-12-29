@@ -9,7 +9,7 @@ import {RoomService} from "./rooms.ts";
 const defaultDist=fileURLToPath(new URL("../../client/dist/",import.meta.url));
 const MIME:Record<string,string>={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".webp":"image/webp",".jpg":"image/jpeg",".svg":"image/svg+xml",".json":"application/json; charset=utf-8",".ico":"image/x-icon"};
 
-function staticHandler(req:IncomingMessage,res:ServerResponse,dist:string){
+export function staticHandler(req:IncomingMessage,res:ServerResponse,dist:string){
  res.setHeader("X-Content-Type-Options","nosniff");
  if(req.url==="/health"){
   res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"});

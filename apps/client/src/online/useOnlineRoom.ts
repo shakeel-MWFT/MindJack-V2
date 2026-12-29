@@ -28,7 +28,7 @@ export function useOnlineRoom(){
  useEffect(()=>{
   let live=true;
   token.current=readToken();
-  const socket:ConnectionSocket=io({autoConnect:false,reconnection:true,reconnectionDelay:500,reconnectionDelayMax:2500,timeout:5000});
+  const socket:ConnectionSocket=io({...(import.meta.env.MODE==="vercel"?{path:"/api/socket-io/socket.io",transports:["websocket"]}:{}),autoConnect:false,reconnection:true,reconnectionDelay:500,reconnectionDelayMax:2500,timeout:5000});
   socketRef.current=socket;
   const sync=async()=>{
    if(!socket.connected)return;
@@ -47,7 +47,8 @@ export function useOnlineRoom(){
      const reply=await socket.timeout(5000).emitWithAck("room:resume",token.current);
      if(!live||!socket.connected)return;
      if(reply.ok)remember(reply.data);
-     else{token.current=null;saveToken(null);setRoom(null);setError(reply.message);}
+     else if(reply.code==="INVALID_SESSION"){token.current=null;saveToken(null);setRoom(null);setError(reply.message);}
+     else{setConnection("offline");setError(reply.message+" Tap reconnect.");return;}
     }catch{if(live&&socket.connected){setConnection("offline");setError("Could not restore the session. Tap reconnect.");}return;}
    }
    if(live&&socket.connected){setConnection("online");void sync();}

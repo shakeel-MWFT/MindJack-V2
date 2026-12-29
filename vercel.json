@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "apps/client/dist",
+  "fluid": true,
+  "functions": {
+    "api/socket-io.ts": { "maxDuration": 300 },
+    "api/health.ts": { "maxDuration": 10 }
+  },
+  "rewrites": [
+    { "source": "/prototype-25d", "destination": "/index.html" },
+    { "source": "/play/:path*", "destination": "/index.html" }
+  ]
+}

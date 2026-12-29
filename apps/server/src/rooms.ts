@@ -5,12 +5,13 @@ import {ROOM_CODE_LENGTH,RECONNECT_GRACE_MS,ONLINE_ROLE_MS,ONLINE_TOSS_MS,
  type RoomSnapshot,type RoomStatus,type RoomOutcome,type Reply,type Session,type OnlineGame} from "@mindjack/shared";
 
 const CODE_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const ROOM_TTL=10*60_000,FINISHED_TTL=5*60_000,MAX_ROOMS=256;
+export const ROOM_TTL=10*60_000,FINISHED_TTL=5*60_000,MAX_ROOMS=256;
 type Member={token:string;socketId:string|null;ready:boolean;disconnectedAt:number|null};
-type Room={code:string;players:[Member|null,Member|null];status:RoomStatus;match:MatchState;matchNumber:number;
+export type RoomRecord={code:string;players:[Member|null,Member|null];status:RoomStatus;match:MatchState;matchNumber:number;
  revision:number;tossUntil:number|null;roleUntil:number|null;outcome:RoomOutcome|null;message:string|null;touchedAt:number};
+type Room=RoomRecord;
 type Binding={room:Room;seat:Seat};
-type Options={now?:()=>number;random?: (max:number)=>number;token?:()=>string;send?:(socketId:string,state:RoomSnapshot)=>void;disconnect?: (socketId:string)=>void};
+type Options={code?:()=>string;now?:()=>number;random?: (max:number)=>number;token?:()=>string;send?:(socketId:string,state:RoomSnapshot)=>void;disconnect?: (socketId:string)=>void};
 const ok=<T=undefined>(data:T=undefined as T):Reply<T>=>({ok:true,data});
 const fail=(code:string,message:string):Reply<never>=>({ok:false,code,message});
 const isObject=(v:unknown):v is Record<string,unknown>=>typeof v==="object"&&v!==null&&!Array.isArray(v);
@@ -21,13 +22,14 @@ export class RoomService{
  private readonly rooms=new Map<string,Room>();
  private readonly sockets=new Map<string,Binding>();
  private readonly tokens=new Map<string,Binding>();
+ private readonly codeFactory?:()=>string;
  private readonly now:()=>number;
  private readonly random:(max:number)=>number;
  private readonly token:()=>string;
  private readonly send:(socketId:string,state:RoomSnapshot)=>void;
  private readonly disconnectSocket:(socketId:string)=>void;
  constructor(options:Options={}){
-  this.now=options.now??Date.now;this.random=options.random??randomInt;
+  this.codeFactory=options.code;this.now=options.now??Date.now;this.random=options.random??randomInt;
   this.token=options.token??(()=>randomBytes(32).toString("base64url"));
   this.send=options.send??(()=>{});this.disconnectSocket=options.disconnect??(()=>{});
  }
@@ -82,7 +84,7 @@ export class RoomService{
   this.tick();
   if(this.rooms.size>=MAX_ROOMS)return fail("CAPACITY","The server is full. Try again shortly.");
   let code="";for(let i=0;i<64;i++){
-   code=Array.from({length:ROOM_CODE_LENGTH},()=>CODE_ALPHABET[this.random(CODE_ALPHABET.length)]).join("");
+   code=this.codeFactory?.()??Array.from({length:ROOM_CODE_LENGTH},()=>CODE_ALPHABET[this.random(CODE_ALPHABET.length)]).join("");
    if(!this.rooms.has(code))break;
   }
   if(this.rooms.has(code))return fail("CAPACITY","Could not allocate a room. Try again.");
@@ -219,6 +221,18 @@ export class RoomService{
  tick(){const now=this.now();for(const room of this.rooms.values())this.tickRoom(room,now);}
  getSnapshot(socketId:string):RoomSnapshot|null{
   const b=this.sockets.get(socketId);return b?this.snapshot(b.room,b.seat,this.now()):null;
+ }
+ /** Internal persistence boundary; never use this record as a client DTO. */
+ restoreRoom(record:RoomRecord){
+  if(this.rooms.size)throw new Error("Restore requires an empty room service");
+  const room=structuredClone(record);this.rooms.set(room.code,room);
+  for(const seat of seats){const member=room.players[seat];if(!member)continue;
+   const binding={room,seat};this.tokens.set(member.token,binding);
+   if(member.socketId)this.sockets.set(member.socketId,binding);
+  }
+ }
+ exportRoom(code:string):RoomRecord|null{
+  const room=this.rooms.get(code);return room?structuredClone(room):null;
  }
  get roomCount(){return this.rooms.size;}
 }

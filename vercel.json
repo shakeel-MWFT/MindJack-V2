@@ -6,11 +6,23 @@
   "outputDirectory": "apps/client/dist",
   "fluid": true,
   "functions": {
-    "api/socket-io.ts": { "maxDuration": 300 },
-    "api/health.ts": { "maxDuration": 10 }
+    "api/socket-io.ts": {
+      "maxDuration": 300,
+      "includeFiles": "apps/server/generated/socket-io.mjs"
+    },
+    "api/health.ts": {
+      "maxDuration": 10,
+      "includeFiles": "apps/server/generated/health.mjs"
+    }
   },
   "rewrites": [
-    { "source": "/prototype-25d", "destination": "/index.html" },
-    { "source": "/play/:path*", "destination": "/index.html" }
+    {
+      "source": "/prototype-25d",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/play/:path*",
+      "destination": "/index.html"
+    }
   ]
 }

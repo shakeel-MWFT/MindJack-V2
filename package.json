@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:prototype": "node --experimental-strip-types tests/prototype.test.ts",
-    "check": "npm run typecheck && npm test && npm run test:prototype && npm run build",
+    "check": "npm run typecheck && npm test && npm run test:prototype && npm run build && npm run test:functions",
     "test:e2e": "node tests/browser-smoke.mjs",
     "test:survival": "node tests/browser-survival.mjs",
     "test:pass": "node tests/browser-pass.mjs",
@@ -28,10 +28,15 @@
     "start": "npm run start --workspace @mindjack/server",
     "test:online": "node tests/browser-online.mjs",
     "dev:client": "npm run dev --workspace @mindjack/client",
-    "build:vercel": "npm run build --workspace @mindjack/client -- --mode vercel"
+    "build:vercel": "npm run build --workspace @mindjack/client -- --mode vercel",
+    "build:functions": "node scripts/build-functions.mjs",
+    "postinstall": "npm run build:functions",
+    "prebuild:vercel": "npm run build:functions",
+    "test:functions": "npm run build:functions && node tests/function-package.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.19",
+    "esbuild": "0.28.2",
     "playwright": "^1.66.1",
     "typescript": "5.9.3",
     "vitest": "^4.1.0"

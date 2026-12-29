@@ -1,5 +1,3 @@
-// Vercel WebSocket Function. The platform removes the function path prefix
-// before dispatching to Socket.IO, which listens on /socket.io.
-import {createCloudSocketServer} from "../apps/server/src/cloud/server.ts";
-import {RedisRoomStore} from "../apps/server/src/cloud/store.ts";
-export default createCloudSocketServer(new RedisRoomStore()).http;
+// Deployment-ready JavaScript is generated during npm ci.
+import server from "../apps/server/generated/socket-io.mjs";
+export default server;

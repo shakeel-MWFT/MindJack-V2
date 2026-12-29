@@ -78,3 +78,5 @@ Use **With friends** to create a six-character room code; the other player selec
 ## Vercel deployment (V2-06A)
 
 Import the repository root as **Other**, not two separate Vercel projects. The root `vercel.json` builds the client and exposes the Redis-backed WebSocket and health Functions. Configure backend-only Upstash REST credentials first; see [the cloud deployment guide](docs/V2-06A_VERCEL_DEPLOYMENT.md). Normal local workflows still use the original Node/Socket.IO server.
+
+V2-06B adds prebuilt JavaScript function bundles generated automatically by npm ci and build:vercel. See [the packaging hotfix](docs/V2-06B_VERCEL_FUNCTION_PACKAGING.md).

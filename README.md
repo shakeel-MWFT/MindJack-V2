@@ -82,3 +82,11 @@ Import the repository root as **Other**, not two separate Vercel projects. The r
 V2-06B adds prebuilt JavaScript function bundles generated automatically by npm ci and build:vercel. See [the packaging hotfix](docs/V2-06B_VERCEL_FUNCTION_PACKAGING.md).
 
 V2-06C makes same-origin HTTPS /api/rooms the default Vercel transport after the hosted WebSocket upgrade issue. Local Socket.IO is unchanged; see [the HTTPS deployment hotfix](docs/V2-06C_VERCEL_HTTPS_TRANSPORT.md).
+
+V2-06D adds presentation-only opponent poses and moves neutral dealer concealment to the confirmed opponent-hide transition. See [character animation and turn polish](docs/V2-06D_CHARACTER_ANIMATION.md). No new dependencies or hosting configuration.
+
+V2-06E polishes touch/keyboard cup selection and rival pose motion, and adds a shared animated finale for win, defeat, draw, forfeit and abandonment. See [visual finale and interaction polish](docs/V2-06E_MATCH_FINALE.md). No new packages or deployment changes.
+
+V2-06F restricts strategy review to the first 10 seconds of each live 15-second turn, restores unrestricted review after completion, provides three match-end actions, and enables privacy-safe Pass & Play character cues. See [strategy timing and match navigation](docs/V2-06F_STRATEGY_AND_NAVIGATION.md).
+
+V2-06G replaces the in-game strategy button with a circular, deadline-driven indicator and animates only the heart that is lost after the dealer's reveal. Gameplay rules, strategy lock, match-end actions and transport remain unchanged. See [radial strategy and health feedback](docs/V2-06G_RADIAL_AND_HEALTH_FEEDBACK.md).

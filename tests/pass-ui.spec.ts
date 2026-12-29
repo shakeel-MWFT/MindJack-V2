@@ -16,6 +16,15 @@ describe("shared duel presentation",()=>{
   expect(html).toContain("<b>YOU</b>");expect(html).toContain("<b>RIVAL</b>");
   expect(html).toContain("LOCAL PRACTICE");expect(html).toContain("START DUEL");
  });
+ it("presents three result actions and preserves online rematch eligibility",()=>{
+  const s={...localScene(initialLocal()),phase:"complete" as const,winner:0 as const,deadline:null};
+  const render=(canRematch:boolean,rematchPending=false)=>renderToStaticMarkup(createElement(DuelScene,{...callbacks,s,now:0,mode:"online",online:{code:"ABC234",connected:true,notice:"",onLeave:noop,canRematch,rematchPending,completeButton:rematchPending?"WAITING FOR RIVAL":"PLAY AGAIN"}}));
+  expect(render(true)).toContain('>PLAY AGAIN</button>');
+  expect(render(true)).toContain('>MAIN MENU</button>');
+  expect(render(true)).toContain('>STRATEGY</button>');
+  expect(render(false)).toContain('disabled="">PLAY AGAIN</button>');
+  expect(render(true,true)).toContain('disabled="">WAITING FOR RIVAL</button>');
+ });
  it("unmounts the entire private game surface during handover, and renders safe guess view",()=>{
   let s=initialPass();
   s=reducePass(s,{type:"start",tossWinner:0,now:100,version:s.version});

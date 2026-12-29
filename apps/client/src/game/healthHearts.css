@@ -1,0 +1,14 @@
+/* Transform just the deducted heart, not the HUD or its layout. */
+.mj25-heart-impact{
+ display:inline-block;transform-origin:center;
+ animation:mj25-heart-impact 560ms cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes mj25-heart-impact{
+ 0%{color:#df6557;transform:scale(1);text-shadow:none}
+ 18%{color:#ffe1ba;transform:scale(1.23) translateX(-.8px);text-shadow:0 0 5px #ef8a65}
+ 35%{color:#f17869;transform:scale(1.1) translateX(.8px);text-shadow:0 0 3px #d95b48}
+ 50%{color:#ab5149;transform:scale(.92) translateX(-.5px);text-shadow:none}
+ 72%{color:#815148;transform:scale(1.045)}
+ 100%{color:#6d4b43;transform:scale(1);text-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){.mj25-heart-impact{animation:none!important}}

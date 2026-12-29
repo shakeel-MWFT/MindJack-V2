@@ -13,9 +13,8 @@ try{
  const stage=p.locator(".mj25-stage");
  const waitPhase=phase=>p.locator(".mj25-phase-"+phase).waitFor({timeout:5000});
  const advance=async(ms,phase)=>{await p.clock.fastForward(ms);await waitPhase(phase);};
- await p.getByRole("button",{name:"STRATEGY"}).click();
- assert.ok(await p.getByText("No completed rounds yet.").isVisible());
- await p.getByRole("button",{name:"Close strategy"}).click();
+ assert.ok(await p.getByRole("button",{name:"STRATEGY"}).isDisabled());
+ assert.equal(await p.locator(".mj25-strategy-radial").getAttribute("data-strategy-state"),"idle");
  await p.getByRole("button",{name:"START DUEL"}).click();
  await advance(1900,"choose-role");await p.getByRole("button",{name:"HIDE",exact:true}).click();
  const all=[{level:1,cups:5,total:14},{level:2,cups:3,total:10},{level:3,cups:2,total:6}];
@@ -28,6 +27,36 @@ try{
    const humanHider=overall%2===1;
    if(!humanHider)await advance(1600,"guess");else await waitPhase("hide");
    assert.equal(await p.locator(".mj25-cup").count(),cups);
+   if(overall===1){
+    const radial=p.locator(".mj25-strategy-radial"),ring=p.locator(".mj25-ring-progress");
+    assert.equal(await radial.getAttribute("data-strategy-state"),"available");
+    assert.ok(parseFloat(await ring.getAttribute("stroke-dasharray"))>90);
+    await p.getByRole("button",{name:"STRATEGY"}).click();
+    assert.ok(await p.getByText("No completed rounds yet.").isVisible());
+    await p.clock.fastForward(10100);
+    await p.getByRole("dialog",{name:"Strategy history"}).waitFor({state:"detached"});
+    assert.ok(await p.getByRole("button",{name:"STRATEGY"}).isDisabled());
+    assert.ok(parseInt(await p.locator(".mj25-clock strong").innerText(),10)<=5);
+    assert.equal(await radial.getAttribute("data-strategy-state"),"locked");
+    const empty=parseFloat(await ring.getAttribute("stroke-dasharray"));
+    assert.ok(empty>=0&&empty<100);
+    // Virtual clock also advances with wall time; leave enough time to commit.
+    if(empty<65){
+     await p.clock.fastForward(600);
+     assert.ok(parseFloat(await ring.getAttribute("stroke-dasharray"))>empty);
+    }
+    assert.ok(await radial.isDisabled());
+    console.log("PASS AI hide radial drains, locks, refills without unlocking");
+   }
+   if(overall===15){
+    await p.getByRole("button",{name:"STRATEGY"}).click();
+    assert.equal(await p.getByRole("button",{name:"Level 2 3 cups"}).getAttribute("aria-pressed"),"true");
+    assert.equal(await p.locator(".mj-strategy-count").innerText(),"0/10 rounds");
+    await p.getByRole("button",{name:"Level 1 5 cups"}).click();
+    assert.equal(await p.locator(".mj-strategy-point").count(),14);
+    await p.getByRole("button",{name:"Close strategy"}).click();
+    console.log("PASS strategy follows level progression with previous level retained");
+   }
    assert.match(await p.locator(".mj25-round-meta").innerText(),new RegExp("LEVEL "+level+".*ROUND "+round+"/"+total,"s"));
    if(round===1){
     const geometry=await p.evaluate(()=>{
@@ -53,34 +82,28 @@ try{
     await advance(700,"rival-guess");await advance(1600,"reveal");
    }else{
     assert.equal(await p.getByRole("img",{name:"Ball",exact:true}).count(),0);
-    if(overall===2)await p.emulateMedia({reducedMotion:"no-preference"});
-    await p.getByRole("button",{name:"CONFIRM GUESS"}).click();await waitPhase("reveal");
     if(overall===2){
+     assert.equal(await p.locator(".mj25-strategy-radial").getAttribute("data-strategy-state"),"available");
      await p.getByRole("button",{name:"STRATEGY"}).click();
      assert.equal(await p.locator(".mj-strategy-point").count(),1,"no result before dealer reveal");
-     await p.clock.fastForward(1250);
-     assert.equal(await p.locator(".mj-strategy-point[data-seat='1'][data-round='2'][data-cup='1']").count(),1);
-     await p.getByRole("button",{name:"Close strategy"}).click();
-     await p.emulateMedia({reducedMotion:"reduce"});
-     console.log("PASS strategy history does not preempt animated reveal");
+     await p.clock.fastForward(10100);
+     await p.getByRole("dialog",{name:"Strategy history"}).waitFor({state:"detached"});
+     assert.ok(await p.getByRole("button",{name:"STRATEGY"}).isDisabled());
+     console.log("PASS AI guess strategy auto-closes at the final five seconds");
     }
+    await p.getByRole("button",{name:"CONFIRM GUESS"}).click();await waitPhase("reveal");
+    assert.ok(await p.getByRole("button",{name:"STRATEGY"}).isDisabled());
    }
    if(round===total && level<3)assert.match(await p.locator(".mj25-round-countdown").innerText(),new RegExp("Level "+(level+1)+" in","i"));
    if(overall===30)assert.match(await p.locator(".mj25-round-countdown").innerText(),/Duel result in/i);
-   if(overall===14)await p.getByRole("button",{name:"STRATEGY"}).click();
    await advance(3100,overall===30?"complete":humanHider?"rival-hide":"hide");
-   if(overall===14){
-    assert.equal(await p.getByRole("button",{name:"Level 2 3 cups"}).getAttribute("aria-pressed"),"true");
-    assert.equal(await p.locator(".mj-strategy-count").innerText(),"0/10 rounds");
-    await p.getByRole("button",{name:"Level 1 5 cups"}).click();
-    assert.equal(await p.locator(".mj-strategy-point").count(),14);
-    await p.getByRole("button",{name:"Close strategy"}).click();
-    console.log("PASS strategy follows live level progression with previous level retained");
-   }
   }
   console.log("PASS full level",level,cups,"cups",total,"rounds");
  }
  assert.ok(await p.getByText("Draw",{exact:true}).isVisible());
+ assert.equal(await p.locator(".mj25-finale").getAttribute("data-outcome"),"draw");
+ assert.equal(await p.locator(".mj25-finale-coins i").count(),0);
+ if(process.env.MINDJACK_RESULT_SCREENSHOT_DIR)await p.screenshot({path:`${process.env.MINDJACK_RESULT_SCREENSHOT_DIR}/draw.png`});
  assert.deepEqual(await p.locator(".mj25-stat small").allTextContents(),["15 pts","15 pts"]);
  assert.equal(await p.locator(".mj25-live").count(),10);
  await p.getByRole("button",{name:"STRATEGY"}).click();
@@ -130,13 +153,57 @@ try{
   await advance(3100,r===9?"complete":hides?"rival-hide":"hide");
  }
  assert.ok(await p.getByText("Rival wins",{exact:true}).isVisible());
+ assert.ok(await p.getByRole("heading",{name:"You lose",exact:true}).isVisible());
+ assert.equal(await p.locator(".mj25-finale").getAttribute("data-outcome"),"defeat");
+ assert.equal(await p.locator(".mj25-finale-coins i").count(),0);
+ if(process.env.MINDJACK_RESULT_SCREENSHOT_DIR)await p.screenshot({path:`${process.env.MINDJACK_RESULT_SCREENSHOT_DIR}/defeat.png`});
  assert.equal(await p.locator(".mj25-stat").first().locator(".mj25-live").count(),0);
  assert.match(await p.locator(".mj25-round-meta").innerText(),/ROUND 9\/14/);
  assert.deepEqual(errors,[]);
  console.log("PASS survival elimination after nine rounds, no further round");
+ // Win five correct guesses while hiding away from the deterministic bot.
+ await p.getByRole("button",{name:"PLAY AGAIN"}).click();await waitPhase("ready");
+ await p.getByRole("button",{name:"START DUEL"}).click();await advance(1900,"choose-role");
+ await p.getByRole("button",{name:"HIDE",exact:true}).click();
+ for(let r=1;r<=10;r++){
+  const hides=r%2===1;
+  if(hides){
+   await waitPhase("hide");await p.getByRole("button",{name:"Cup 5",exact:true}).click();
+   await p.getByRole("button",{name:"HIDE BALL"}).click();await advance(700,"rival-guess");await advance(1600,"reveal");
+  }else{
+   await advance(1600,"guess");await p.getByRole("button",{name:"Cup 1",exact:true}).click();
+   await p.getByRole("button",{name:"CONFIRM GUESS"}).click();await waitPhase("reveal");
+  }
+  if(r===10)assert.ok(await p.getByRole("button",{name:"STRATEGY"}).isDisabled());
+  await advance(3100,r===10?"complete":hides?"rival-hide":"hide");
+ }
+ await p.getByRole("heading",{name:"You win",exact:true}).waitFor();
+ assert.equal(await p.locator(".mj-strategy-dialog").count(),0);
+ assert.equal(await p.locator(".mj25-finale").getAttribute("data-outcome"),"victory");
+ assert.equal(await p.locator(".mj25-finale-coins i").count(),18);
+ assert.equal(await p.locator(".mj25-finale-coins").evaluate(el=>getComputedStyle(el).display),"none");
+ assert.equal(await p.locator(".mj25-cup").count(),0);
+ await p.emulateMedia({reducedMotion:"no-preference"});
+ for(const [width,height] of [[440,956],[320,568],[844,390],[1440,900]]){
+  await p.setViewportSize({width,height});
+  // Let the cinematic sign settle before verifying its final geometry.
+  await p.clock.fastForward(1100);
+  assert.ok(await p.evaluate(()=>{
+   const r=s=>document.querySelector(s).getBoundingClientRect();
+   const sign=r(".mj25-finale-sign"),stage=r(".mj25-stage"),hud=r(".mj25-hud"),dock=r(".mj25-dock");
+   return sign.left>=stage.left&&sign.right<=stage.right&&sign.top>=hud.bottom&&sign.bottom<=dock.top&&dock.bottom<=stage.bottom+1;
+  }),"result sign must fit "+width+"x"+height);
+  if(process.env.MINDJACK_RESULT_SCREENSHOT_DIR)await p.screenshot({path:`${process.env.MINDJACK_RESULT_SCREENSHOT_DIR}/victory-${width}x${height}.png`});
+ }
+ await p.emulateMedia({reducedMotion:"reduce"});await p.setViewportSize({width:390,height:844});
+ console.log("PASS victory, final review, reduced motion and responsive settlement");
+ // Main Menu is independent of replay. Navigate after the victory, then return to AI.
+ for(const name of ["PLAY AGAIN","STRATEGY","MAIN MENU"])assert.ok(await p.getByRole("button",{name,exact:true}).isVisible());
+ await p.getByRole("button",{name:"MAIN MENU"}).click();
+ await p.getByRole("button",{name:"Play vs computer",exact:true}).waitFor();
+ await p.getByRole("button",{name:"Play vs computer",exact:true}).click();await waitPhase("ready");
  // Explicit exploitation roll: the bot must learn two previous repeated
  // decisions. No debug or model state is exposed to the browser.
- await p.getByRole("button",{name:"PLAY AGAIN"}).click();await waitPhase("ready");
  await p.getByRole("button",{name:"START DUEL"}).click();await advance(1900,"choose-role");
  await p.getByRole("button",{name:"HIDE",exact:true}).click();
  await p.evaluate(()=>{Math.random=()=>0.99;});

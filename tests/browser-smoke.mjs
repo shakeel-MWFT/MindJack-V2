@@ -79,7 +79,13 @@ try {
  // First reveal: rival guessed cup 1, our hidden cup was 3. Next round's
  // rival hide will select cup 4, so the second reveal has known outcomes.
  await p.evaluate(()=>{Math.random=()=>0.7});
+ await p.locator(".mj25-phase-rival-hide").waitFor({timeout:7000});
+ assert.equal(await p.locator(".mj25-dealer-conceal").count(),0);
  await p.getByText("Find the ball",{exact:true}).waitFor({timeout:7000});
+ await p.locator(".mj25-dealer-conceal").waitFor({state:"attached"});
+ assert.equal(await p.locator(".mj25-dealer-conceal[data-cup]").count(),0);
+ await p.locator(".mj25-rival[data-gesture=true]").waitFor();
+ await p.locator(".mj25-rival-gesture").evaluate(img=>img.decode());
  assert.equal(await p.locator(".mj25-stage").getAttribute("data-turn"),"guess");
  assert.match(await p.locator(".mj25-turn").innerText(),/YOUR TURN.*FIND THE BALL/is);
  assert.equal(await p.getByRole("img",{name:"Ball",exact:true}).count(),0);
@@ -102,6 +108,7 @@ try {
  assert.ok(await p.getByRole("button",{name:"STRATEGY"}).evaluate(el=>el===document.activeElement));
  await p.getByRole("button",{name:"Cup 2",exact:true}).click();
  assert.equal(await p.getByRole("img",{name:"Ball",exact:true}).count(),0);
+ await p.locator(".mj25-dealer-conceal").waitFor({state:"detached"});
  assert.equal(await p.locator(".mj25-hand-anchor").count(),0);
  const rest=await p.locator(".mj25-cup-art").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));
  const started=Date.now();
@@ -136,13 +143,37 @@ try {
   await q.getByRole("button",{name:"START DUEL"}).click();
   await q.getByRole("button",{name:"GUESS",exact:true}).click();
   await q.getByText("Find the ball",{exact:true}).waitFor();
-  assert.equal(await q.locator(".mj25-hand-anchor").count(),0);
+  await q.locator(".mj25-dealer-conceal").waitFor({state:"attached"});
+  assert.equal(await q.locator(".mj25-dealer-conceal[data-cup]").count(),0);
+  if(motion==="reduce")assert.equal(await q.locator(".mj25-rival-gesture").evaluate(el=>getComputedStyle(el).opacity),"0");
+  else {
+   await q.waitForFunction(()=>+getComputedStyle(document.querySelector(".mj25-rival-gesture")).opacity>.99);
+   assert.ok(await q.evaluate(()=>{
+    const pose=document.querySelector(".mj25-rival-gesture").getBoundingClientRect();
+    const status=document.querySelector(".mj25-turn").getBoundingClientRect();
+    // The palm in the generated sprite is at ~83% of its vertical extent.
+    return status.bottom<pose.top+pose.height*.83;
+   }),"compact status label must leave the handover palm visible");
+  }
   await q.getByRole("button",{name:"Cup 1",exact:true}).click();
+  assert.ok(await q.evaluate(()=>{
+   const cup=document.querySelector(".mj25-cup.mj25-selected"),art=cup.querySelector(".mj25-cup-art");
+   return getComputedStyle(cup).webkitTapHighlightColor==="rgba(0, 0, 0, 0)" &&
+    getComputedStyle(cup).outlineStyle==="none" && getComputedStyle(art).filter==="none";
+  }),"cup selection should not paint a rectangular tap or filter highlight");
+  await q.keyboard.press("Tab");await q.keyboard.press("Shift+Tab");
+  assert.ok(await q.evaluate(()=>getComputedStyle(document.querySelector(".mj25-cup:focus-visible .mj25-cup-number")).outlineStyle==="solid"),"keyboard focus indicated by cup number ring");
   await q.getByRole("button",{name:"CONFIRM GUESS"}).click();
   await q.getByText("Round complete",{exact:true}).waitFor();
   assert.equal(await q.locator(".mj25-hand-anchor[data-order='1'][data-cup='1']").count(),1);
   assert.equal(await q.locator(".mj25-hand-anchor[data-order='2']").count(),0);
   await q.getByText("You found the ball",{exact:true}).waitFor();
+  const impact=q.locator(".mj25-stat").last().locator(".mj25-heart-impact");
+  await impact.waitFor({state:"attached"});
+  assert.equal(await q.locator(".mj25-heart-impact").count(),1);
+  assert.equal(await q.locator(".mj25-stat").last().locator(".mj25-live").count(),4);
+  assert.equal(await impact.evaluate(el=>getComputedStyle(el).animationName),motion==="reduce"?"none":"mj25-heart-impact");
+  await impact.waitFor({state:"detached"});
   assert.equal(await q.locator(".mj25-stage").evaluate(el=>el.getBoundingClientRect().height),568);
   assert.ok(await q.evaluate(()=>{const h=document.querySelector(".mj25-hud").getBoundingClientRect(),t=document.querySelector(".mj25-turn").getBoundingClientRect(),g=document.querySelector(".mj25-cups").getBoundingClientRect();return h.bottom<t.top&&t.bottom<g.top;}));
   await q.getByRole("button",{name:"Reset prototype"}).click();
@@ -150,4 +181,21 @@ try {
   await q.close();
   console.log("PASS correct single-hand reveal and reset",motion);
  }
+ const touch=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+ await touch.clock.install({time:new Date("2026-01-01T00:00:00Z")});
+ await touch.addInitScript(()=>{Math.random=()=>0.1;});
+ await touch.goto(base+"/prototype-25d");
+ await touch.getByRole("button",{name:"START DUEL"}).tap();await touch.clock.fastForward(1900);
+ await touch.getByRole("button",{name:"HIDE",exact:true}).tap();
+ await touch.getByRole("button",{name:"Cup 2",exact:true}).tap();
+ assert.equal(await touch.getByRole("button",{name:"Cup 2",exact:true}).getAttribute("aria-pressed"),"true");
+ await touch.getByRole("button",{name:"Cup 4",exact:true}).tap();
+ assert.equal(await touch.getByRole("button",{name:"Cup 2",exact:true}).getAttribute("aria-pressed"),"false");
+ assert.ok(await touch.evaluate(()=>{
+  const cup=document.querySelector(".mj25-cup.mj25-selected");
+  return cup.getAttribute("aria-label")==="Cup 4"&&getComputedStyle(cup).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"&&
+   getComputedStyle(cup.querySelector(".mj25-cup-art")).filter==="none"&&getComputedStyle(cup).outlineStyle==="none";
+ }));
+ await touch.close();
+ console.log("PASS mobile touch selection and reselection without native tap rectangle");
 } finally {await browser.close();}

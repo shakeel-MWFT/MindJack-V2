@@ -1,0 +1,79 @@
+/* A saloon sign appears only after match settlement; the actual HUD and
+   existing rematch/strategy controls remain available and untouched. */
+.mj25-finale{
+  --final-brass:#e9c171;--final-ink:#fce6b7;--final-shadow:#a66d2d;
+  position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+  color:var(--final-ink);
+}
+.mj25-finale[data-outcome="defeat"]{--final-brass:#c58d7b;--final-ink:#f5d5c7;--final-shadow:#803d2d}
+.mj25-finale[data-outcome="draw"]{--final-brass:#c8c1ae;--final-ink:#f2e3cd;--final-shadow:#867963}
+.mj25-finale[data-outcome="abandoned"]{--final-brass:#aa9680;--final-ink:#e4d6c4;--final-shadow:#75634e}
+.mj25-finale-light{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 42%,#bc7a343b 0%,#0b0704b5 70%),linear-gradient(transparent 8%,#100a06a0 85%);
+  animation:mj25-finale-light 850ms ease-out both;
+}
+.mj25-finale[data-outcome="defeat"] .mj25-finale-light{background:radial-gradient(ellipse at 50% 42%,#74392735,#090504d1 72%)}
+.mj25-finale[data-outcome="draw"] .mj25-finale-light,.mj25-finale[data-outcome="abandoned"] .mj25-finale-light{background:radial-gradient(ellipse at 50% 42%,#a2916940,#0c0906d1 75%)}
+.mj25-finale-content{
+  position:absolute;top:max(calc(var(--mj25-safe-top) + 133px),23cqh);bottom:max(calc(var(--mj25-safe-bottom) + 104px),16cqh);
+  left:6%;right:6%;display:grid;place-items:center;
+}
+.mj25-finale-sign{
+  position:relative;text-align:center;width:min(100%,390px);padding:clamp(13px,4cqw,22px) clamp(12px,5cqw,24px);
+  border:2px solid var(--final-brass);outline:1px solid var(--final-shadow);outline-offset:4px;border-radius:10px;
+  background:linear-gradient(155deg,#41281bef,#1b100afc 43%,#2e1a10fc);
+  box-shadow:inset 0 0 0 3px #1d130e,inset 0 0 28px #0503029e,0 12px 32px #000b;
+  animation:mj25-finale-arrive 640ms cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:center top;
+}
+.mj25-finale[data-outcome="defeat"] .mj25-finale-sign{animation:mj25-finale-arrive 1050ms ease-out both}
+.mj25-finale[data-outcome="draw"] .mj25-finale-medal{animation:mj25-finale-balance 900ms ease-in-out both}
+.mj25-finale[data-outcome="victory"] .mj25-finale-sign{animation:mj25-finale-win 900ms cubic-bezier(.2,.8,.2,1) both}
+.mj25-finale-medal{
+  display:grid;place-items:center;width:clamp(46px,16cqw,82px);aspect-ratio:1;margin:0 auto 9px;border-radius:50%;
+  color:#2b190e;background:radial-gradient(circle at 33% 26%,#fff0c5,var(--final-brass) 42%,var(--final-shadow) 86%);
+  border:2px solid var(--final-brass);box-shadow:inset 0 0 0 3px #5d3b2566,inset 0 0 0 5px #e5c18b70,0 3px 13px #0008;
+}
+.mj25-finale-medal span{font-size:clamp(23px,9cqw,46px);line-height:1;text-shadow:0 1px #fff8}
+.mj25-finale[data-outcome="victory"] .mj25-finale-medal{animation:mj25-finale-medal 650ms 150ms ease-out both}
+.mj25-finale-rule{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--final-brass);font-size:12px;line-height:1;margin:8px auto}
+.mj25-finale-rule i{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--final-shadow))}
+.mj25-finale-rule i:last-child{transform:scaleX(-1)}
+.mj25-finale-sign h2{font-size:clamp(25px,9cqw,46px);font-weight:700;line-height:1.05;text-transform:uppercase;letter-spacing:.035em;margin:6px 0;color:var(--final-ink);text-shadow:0 3px 0 #24150a,0 0 18px #d9ac5b30;overflow-wrap:anywhere}
+.mj25-finale-sign p{font-size:clamp(13px,3.8cqw,18px);line-height:1.35;margin:9px 0;color:#ead4b9}
+.mj25-finale-sign small{font-size:clamp(10px,2.9cqw,14px);color:#d2bda5;letter-spacing:.075em;text-transform:uppercase}
+.mj25-finale-coins{position:absolute;inset:0;overflow:hidden}
+.mj25-finale-coins i{
+  position:absolute;top:-24px;left:var(--coin-x);width:var(--coin-size);height:var(--coin-size);border:1px solid #ffe5a0;border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#fff3b1,#a66a28);box-shadow:inset 0 0 0 2px #d5a44b,0 0 7px #e8b35470;
+  animation:mj25-finale-token 2100ms var(--coin-delay) ease-in both;
+}
+@keyframes mj25-finale-token{0%{transform:translate(0,-30px) rotateY(0deg);opacity:0}12%{opacity:1}85%{opacity:.9}100%{transform:translate(var(--coin-drift),95cqh) rotateY(var(--coin-rotation)) rotateZ(55deg);opacity:0}}
+@keyframes mj25-finale-arrive{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mj25-finale-win{0%{opacity:0;transform:translateY(-18px) rotate(-3deg) scale(.92)}55%{opacity:1;transform:rotate(1.5deg) scale(1.025)}78%{transform:rotate(-.5deg)}100%{transform:none;opacity:1}}
+@keyframes mj25-finale-medal{from{transform:rotateY(90deg) scale(.8);opacity:.3}to{transform:none;opacity:1}}
+@keyframes mj25-finale-balance{0%{transform:rotate(-12deg);opacity:.5}45%{transform:rotate(8deg);opacity:1}75%{transform:rotate(-3deg)}100%{transform:none}}
+@keyframes mj25-finale-light{from{opacity:0}to{opacity:1}}
+/* On completion the original HUD/dock become the result score and actions.
+   No second result caption or obstructed/disabled cup targets. */
+.mj25-phase-complete .mj25-dock p{display:none}
+.mj25-phase-complete .mj25-actions{margin-bottom:3px}
+@media(orientation:landscape) and (max-height:480px){
+ .mj25-finale-content{top:88px;bottom:65px;left:6%;right:6%}
+ .mj25-finale-sign{padding:10px 8px}
+ .mj25-finale-medal{width:37px;margin-bottom:4px}
+ .mj25-finale-medal span{font-size:21px}
+ .mj25-finale-rule{margin:4px auto;font-size:8px}
+ .mj25-finale-sign h2{font-size:clamp(19px,8cqw,26px);margin:4px 0}
+ .mj25-finale-sign p{font-size:11px;margin:4px 0}
+ .mj25-finale-sign small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mj25-finale-sign,.mj25-finale-medal,.mj25-finale-light{animation:none!important}
+ .mj25-finale-coins{display:none}
+}
+
+/* Three result actions in a single row, including the dedicated exit. */
+.mj25-phase-complete .mj25-result-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
+.mj25-phase-complete .mj25-result-actions button{font-size:clamp(10px,3.3cqw,17px);line-height:1.15;min-width:0;padding:5px 3px;overflow-wrap:anywhere}

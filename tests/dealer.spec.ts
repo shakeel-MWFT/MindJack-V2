@@ -1,7 +1,7 @@
 import { describe,expect,it } from "vitest";
 import { MVP_RULES,type Result,type Score } from "@mindjack/game-engine";
 import { localScene,initialLocal,type Scene } from "../apps/client/src/game/localMatch";
-import { cupVisual,dealerCues,revealPlan,turnVisual,revealOutcomeVisible,displayedScore } from "../apps/client/src/game/presentation";
+import { cupVisual,dealerCues,revealPlan,turnVisual,revealOutcomeVisible,displayedScore,turnAnimation } from "../apps/client/src/game/presentation";
 function result(hidden:number,guessed:number|null,count:number,hider:0|1=1):Result{
  return {level:1,round:1,matchRound:1,cupCount:count,hider,hidden,guessed,found:hidden===guessed,hideTimedOut:false,guessTimedOut:false};
 }
@@ -32,6 +32,24 @@ describe("neutral dealer for every configured cup count",()=>{
     const s={...base,secret};expect(dealerCues(s)).toEqual(dealerCues(base));
     expect(Array.from({length:n},(_,i)=>cupVisual(s,i))).toEqual(Array.from({length:n},(_,i)=>cupVisual(base,i)));
    }
+  }
+ });
+ it("starts conceal only on a committed opponent hide in the same round",()=>{
+  const rival={phase:"rival-hide",matchRound:1,live:true} as const;
+  const guess={phase:"guess",matchRound:1,live:true} as const;
+  expect(turnAnimation(rival,guess)).toEqual({gesture:true,conceal:true});
+  expect(turnAnimation(null,guess)).toEqual({gesture:false,conceal:false});
+  expect(turnAnimation(guess,guess)).toEqual({gesture:false,conceal:false});
+  expect(turnAnimation({...rival,live:false},guess)).toEqual({gesture:false,conceal:false});
+  expect(turnAnimation(rival,{...guess,live:false})).toEqual({gesture:false,conceal:false});
+  expect(turnAnimation(rival,{...guess,matchRound:2}).conceal).toBe(false);
+  expect(turnAnimation({...rival,phase:"reveal"},{...guess,phase:"hide",matchRound:2})).toEqual({gesture:true,conceal:false});
+  for(const {cups:n} of MVP_RULES.levels)for(let secret=0;secret<n;secret++){
+   const s={...localScene(initialLocal()),phase:"rival-hide" as const,cupCount:n,secret};
+   expect(dealerCues(s,true)).toEqual([]);
+   const g={...s,phase:"guess" as const};
+   expect(dealerCues(g)).toEqual([]);
+   expect(dealerCues(g,true)).toEqual([{side:"right",mode:"conceal",cup:null}]);
   }
  });
  it("seals own fallback timeout cup",()=>{

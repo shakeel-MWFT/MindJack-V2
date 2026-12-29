@@ -4,8 +4,8 @@ const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser=await chromium.launch({headless:true,...(executablePath?{executablePath,args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]}:{})});
 const base=process.env.MINDJACK_URL||"http://127.0.0.1:3000";
 try{
- const a=await browser.newPage({viewport:{width:440,height:956},reducedMotion:"reduce"});
- const b=await browser.newPage({viewport:{width:320,height:568},reducedMotion:"reduce"});
+ const a=await browser.newPage({viewport:{width:440,height:956},reducedMotion:"no-preference"});
+ const b=await browser.newPage({viewport:{width:320,height:568},reducedMotion:"no-preference"});
  const errors=[];let httpCalls=0,socketCalls=0;
  for(const p of [a,b]){
   p.on("pageerror",e=>errors.push(e.message));
@@ -31,27 +31,46 @@ try{
  const hider=await a.getByRole("button",{name:"HIDE",exact:true}).isVisible()?a:b,guesser=hider===a?b:a;
  await hider.getByRole("button",{name:"HIDE",exact:true}).click();
  await Promise.all([hider.locator(".mj25-phase-hide").waitFor(),guesser.locator(".mj25-phase-rival-hide").waitFor()]);
+ assert.equal(await guesser.locator(".mj25-dealer-conceal").count(),0);
  await hider.getByRole("button",{name:"Cup 3",exact:true}).click();
  await hider.getByRole("img",{name:"Ball",exact:true}).waitFor();
  assert.equal(await guesser.getByRole("img",{name:"Ball",exact:true}).count(),0);
  assert.equal(await guesser.locator(".mj25-cup[aria-pressed='true']").count(),0);
+ assert.equal(await guesser.locator(".mj25-dealer-conceal").count(),0);
  await hider.getByRole("button",{name:"HIDE BALL"}).click();
  await guesser.locator(".mj25-phase-guess").waitFor();
+ await guesser.locator(".mj25-dealer-conceal").waitFor({state:"attached"});
+ assert.equal(await guesser.locator(".mj25-dealer-conceal[data-cup]").count(),0);
+ await guesser.locator(".mj25-rival[data-gesture=true]").waitFor();
+ await guesser.locator(".mj25-rival-gesture").evaluate(img=>img.decode());
+ await guesser.waitForFunction(()=>+getComputedStyle(document.querySelector(".mj25-rival-gesture")).opacity>.95);
  await guesser.getByRole("button",{name:"STRATEGY"}).click();
  assert.equal(await guesser.locator(".mj-strategy-point").count(),0);
  const before=parseInt(await guesser.locator(".mj-strategy-timer").innerText(),10);
  await guesser.waitForTimeout(1250);
  assert.ok(parseInt(await guesser.locator(".mj-strategy-timer").innerText(),10)<before);
- await guesser.getByRole("button",{name:"Close strategy"}).click();
+ await guesser.getByRole("dialog",{name:"Strategy history"}).waitFor({state:"detached",timeout:12000});
+ assert.ok(await guesser.getByRole("button",{name:"STRATEGY"}).isDisabled());
+ assert.ok(await hider.getByRole("button",{name:"STRATEGY"}).isDisabled());
+ for(const page of [hider,guesser])assert.equal(await page.locator(".mj25-strategy-radial").getAttribute("data-strategy-state"),"locked");
+ console.log("PASS online radial strategy cutoff on both clients");
  // Reload recreates the socket, then resumes the same seat using sessionStorage.
  const timeBefore=parseInt(await guesser.locator(".mj25-clock strong").innerText(),10);
  await guesser.reload();await guesser.locator(".mj25-phase-guess").waitFor();
+ assert.equal(await guesser.locator(".mj25-dealer-conceal,.mj25-rival[data-gesture=true]").count(),0);
  const after=parseInt(await guesser.locator(".mj25-clock strong").innerText(),10);
  assert.ok(after<=timeBefore&&after>0,"server deadline is not reset by reconnect");
  assert.equal(await guesser.getByRole("img",{name:"Ball",exact:true}).count(),0);
  await guesser.getByRole("button",{name:"Cup 3",exact:true}).click();
- await guesser.getByRole("button",{name:"CONFIRM GUESS"}).click();
- await Promise.all([hider.getByText("Rival found your ball",{exact:true}).waitFor(),guesser.getByText("You found the ball",{exact:true}).waitFor()]);
+ // Observe the short-lived pulse before sending the guess, since the
+ // two clients may receive authoritative state at different times.
+ await Promise.all([
+  guesser.getByRole("button",{name:"CONFIRM GUESS"}).click(),
+  hider.locator(".mj25-stat").first().locator(".mj25-heart-impact").waitFor({state:"attached",timeout:5000}),
+  guesser.locator(".mj25-stat").last().locator(".mj25-heart-impact").waitFor({state:"attached",timeout:5000}),
+  hider.getByText("Rival found your ball",{exact:true}).waitFor(),
+  guesser.getByText("You found the ball",{exact:true}).waitFor()
+ ]);
  assert.equal(await hider.locator(".mj25-stat").first().locator(".mj25-live").count(),4);
  assert.equal(await guesser.locator(".mj25-stat").last().locator(".mj25-live").count(),4);
  await Promise.all([hider.locator(".mj25-phase-rival-hide").waitFor({timeout:7000}),guesser.locator(".mj25-phase-hide").waitFor({timeout:7000})]);
@@ -62,6 +81,13 @@ try{
  guesser.once("dialog",d=>d.accept());
  await guesser.getByRole("button",{name:"Leave room"}).click();
  await hider.getByText("You win by forfeit",{exact:true}).waitFor({timeout:5000});
+ assert.equal(await hider.locator(".mj25-finale").getAttribute("data-outcome"),"victory");
+ assert.ok(await hider.getByRole("button",{name:"MAIN MENU"}).isVisible());
+ assert.ok(await hider.getByRole("button",{name:"PLAY AGAIN"}).isDisabled());
+ await hider.getByRole("button",{name:"STRATEGY"}).click();
+ await hider.getByRole("button",{name:"Close strategy"}).click();
+ await hider.getByRole("button",{name:"MAIN MENU"}).click();
+ await hider.getByRole("button",{name:"Play vs computer"}).waitFor();
  await guesser.getByRole("button",{name:"Play vs computer"}).waitFor();
  assert.deepEqual(errors,[]);
  if(process.env.MINDJACK_EXPECT_HTTP==="1"){

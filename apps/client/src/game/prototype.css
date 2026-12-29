@@ -133,3 +133,12 @@
   .mj25-note{font-size:8px;margin-top:3px}
   .mj25-cup-number{width:16px;height:16px;font-size:10px}
 }
+
+/* Cup touch targets are rectangular, but visual feedback follows the
+   physical cup/number rather than the browser's blue tap rectangle. */
+.mj25-cup{-webkit-tap-highlight-color:transparent;outline:none}
+.mj25-cup:focus-visible{outline:none}
+.mj25-cup:focus-visible .mj25-cup-number{outline:2px solid #f4d897;outline-offset:3px}
+.mj25-cup:active{background:transparent}
+.mj25-stage[data-turn] .mj25-cup.mj25-selected .mj25-cup-art{filter:none}
+.mj25-selected .mj25-shadow{background:#c5a15b55;box-shadow:0 0 10px 2px #e5ba6a61}

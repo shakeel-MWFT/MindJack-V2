@@ -1,0 +1,24 @@
+/* Match the original character image's layout and ground pivot exactly.
+   Animation stays below HUD and outside input/interaction layers. */
+.mj25-rival{aspect-ratio:3/2;transform-origin:50% 100%}
+.mj25-rival-motion{position:absolute;inset:0;transform-origin:50% 100%;animation:mj25-rival-breathe 6.6s ease-in-out infinite;transition:scale 450ms ease}
+.mj25-rival-motion img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.mj25-rival-gesture{opacity:0}
+.mj25-rival[data-rival-active="true"] .mj25-rival-motion{scale:1.007 1.01}
+.mj25-rival[data-gesture="true"] .mj25-rival-idle{animation:mj25-rival-rest var(--mj25-gesture-ms,2400ms) ease-in-out both}
+.mj25-rival[data-gesture="true"] .mj25-rival-gesture{animation:mj25-rival-handover var(--mj25-gesture-ms,2400ms) ease-in-out both}
+@keyframes mj25-rival-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.002,1.006)}}
+@keyframes mj25-rival-handover{0%,35%{opacity:0}40%,76%{opacity:1}82%,100%{opacity:0}}
+@keyframes mj25-rival-rest{0%,35%{opacity:1}40%,76%{opacity:0}82%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .mj25-rival-motion{animation:none!important;transition:none;scale:1!important}
+  .mj25-rival-idle{animation:none!important;opacity:1!important}
+  .mj25-rival-gesture{animation:none!important;opacity:0!important}
+}
+
+/* On short, narrow portrait screens the original turn label sat directly
+   across the rival's palms. Keep it between face and hands instead. */
+@media (orientation:portrait) and (max-width:400px) and (max-height:650px){
+  .mj25-stage[data-actor="you"]:not([data-mode="pass"]) .mj25-turn,
+  .mj25-stage[data-mode="pass"][data-turn] .mj25-turn{top:min(calc(var(--mj25-table-edge) - 33cqw),calc(var(--mj25-cup-row-top) - 18cqw))}
+}

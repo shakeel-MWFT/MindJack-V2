@@ -27,16 +27,14 @@ export default function OnlineRoom(){
   };
   const disconnected=!connected?"Reconnecting to room…":rival&&!rival.connected&&room.status==="playing"?
    `Rival reconnecting · ${Math.max(0,Math.ceil(((rival.disconnectDeadline??now)-now)/1000))}s`:"";
-  const resultLabel=room.outcome?.reason==="forfeit"?(view.winner===0?"You win by forfeit":"Rival wins by forfeit"):
-   room.outcome?.reason==="abandoned"?"Duel abandoned":undefined;
   const canRematch=room.outcome?.reason==="normal"&&!!rival?.connected;
-  const completeButton=room.status==="finished"?(canRematch?(own?.ready?"WAITING FOR RIVAL":"PLAY AGAIN"):"BACK TO MENU"):undefined;
+  const completeButton=room.status==="finished"&&canRematch&&own?.ready?"WAITING FOR RIVAL":"PLAY AGAIN";
   const rematchPending=room.status==="finished"&&canRematch&&(!!own?.ready||busy);
   return <DuelScene key={`${room.code}-${room.matchNumber}`} s={view} now={now} mode="online"
    onStart={()=>{}} onChoose={role=>request({type:"choose-role",role})}
    onSelect={cup=>request({type:"select",cup})} onConfirm={()=>request({type:"confirm"})}
-   onReset={()=>{if(canRematch)void controller.ready();else void exit();}}
-   online={{code:room.code,connected,notice:disconnected||error,onLeave:()=>void exit(),resultLabel,completeButton,rematchPending,onReconnect:connection==="offline"?controller.reconnect:undefined}}/>;
+   onReset={()=>{if(canRematch)void controller.ready();}}
+   online={{code:room.code,connected,notice:disconnected||error,onLeave:()=>void exit(),resultReason:room.outcome?.reason,completeButton,canRematch,rematchPending,onReconnect:connection==="offline"?controller.reconnect:undefined}}/>;
  }
  const waiting=room?.status==="waiting";
  const rival=waiting?room.players[room.seat===0?1:0]:null;

@@ -1,0 +1,15 @@
+{
+  "name": "@mindjack/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts"
+  },
+  "dependencies": {
+    "@mindjack/game-engine": "0.1.0",
+    "@mindjack/shared": "0.1.0",
+    "socket.io": "4.8.4"
+  }
+}

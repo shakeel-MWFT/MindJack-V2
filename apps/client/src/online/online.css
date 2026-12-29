@@ -1,0 +1,30 @@
+.mj-online-shell{position:fixed;inset:0;display:grid;place-items:center;background:#100b08;color:#efdbb9;font-family:Georgia,serif}
+.mj-online-stage{position:relative;isolation:isolate;width:min(100%,580px,calc(100dvh * .62));height:100dvh;display:flex;flex-direction:column;align-items:center;gap:14px;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) clamp(12px,3vw,20px) calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(#100b08a0,#160e0890),url('/mindjack-art/saloon-background.png') center/cover no-repeat}
+@media(max-width:600px) and (orientation:portrait){.mj-online-stage{width:100%}}
+@media(orientation:landscape) and (max-height:600px){.mj-online-stage{width:min(100%,520px)}}
+.mj-online-header{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;flex-shrink:0}
+.mj-online-header h1{text-align:center;font-size:clamp(19px,5vw,28px);letter-spacing:.12em;margin:0;font-weight:normal}
+.mj-online-header button{width:44px;height:44px;padding:0;border:1px solid #99744780;border-radius:6px;background:#21150fd9;color:#efdbb9;font:26px/1 Georgia,serif}
+.mj-online-live-dot{width:12px;height:12px;border-radius:50%;background:#df6557;justify-self:center;box-shadow:0 0 0 4px #df655722}
+.mj-online-live-dot[data-connected="true"]{background:#85c499;box-shadow:0 0 0 4px #85c49922}
+.mj-online-panel{width:min(100%,410px);margin:auto 0;padding:clamp(15px,4vw,25px);display:flex;flex-direction:column;gap:12px;border:1px solid #b78b48;border-radius:12px;background:linear-gradient(155deg,#38251aed,#19120ef5);box-shadow:0 14px 44px #0009}
+.mj-online-panel h2{margin:0;font:normal clamp(21px,5vw,28px)/1.2 Georgia,serif;text-align:center}
+.mj-online-panel p{margin:0;font:13px/1.4 system-ui,sans-serif;color:#dbc7a9;text-align:center}
+.mj-online-panel .mj-online-connection{font-size:12px;color:#c1ac92}
+.mj-online-panel .mj-online-error{padding:8px;border:1px solid #9a6052;border-radius:6px;background:#48231b;color:#ffbcae}
+.mj-online-entry,.mj-online-entry form,.mj-online-lobby{display:flex;flex-direction:column;gap:12px}
+.mj-online-panel button{width:100%;min-height:46px;border:1px solid #bc8e55;border-radius:7px;color:#fff0d7;font:bold 15px/1.2 Georgia,serif;letter-spacing:.045em;background:linear-gradient(#975635,#582e21);padding:8px;touch-action:manipulation}
+.mj-online-panel button.mj-online-secondary{background:#291d15;border-color:#96744999;font-size:13px}
+.mj-online-panel button:disabled{opacity:.5}
+.mj-online-divider{text-align:center;color:#b69b7b;font:12px system-ui,sans-serif}
+.mj-online-entry label{font:13px system-ui,sans-serif;color:#dcc8ae}
+.mj-online-entry input{width:100%;min-height:48px;padding:8px 12px;border:1px solid #b78b48;border-radius:7px;background:#140e0b;color:#fff0d7;letter-spacing:.2em;text-align:center;font:bold 20px Georgia,serif}
+.mj-online-code{padding:11px;display:grid;gap:8px;justify-items:center;border:1px solid #a67b48;border-radius:8px;background:#1b120d}
+.mj-online-code small{font:11px system-ui,sans-serif;color:#c9a97e;letter-spacing:.07em}
+.mj-online-code strong{font:700 clamp(24px,8vw,36px)/1 Georgia,serif;letter-spacing:.16em;color:#f5d8a0}
+.mj-online-code button{min-height:36px}
+.mj-online-players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mj-online-players div{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:60px;border:1px solid #96744999;background:#21150fe8;border-radius:7px;padding:6px;gap:4px}
+.mj-online-players small{font:11px system-ui,sans-serif;color:#d5bc9d;text-align:center}
+.mj-online-role-clock{font:12px system-ui,sans-serif;color:#e3c5a0!important}
+.mj25-stage[data-mode="online"] .mj25-dock p{max-width:100%;overflow-wrap:anywhere}

@@ -1,0 +1,10 @@
+:root { font-family: Georgia, "Times New Roman", serif; color: #efdbb9; background: #100b08; color-scheme: dark; font-synthesis: none; line-height: 1.5; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { margin: 0; width: 100%; min-height: 100%; }
+body { min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid #efd39a; outline-offset: 2px; }
+img { display: block; }
+.mj25-stage h1, .mj25-stage h2 { font-weight: inherit; }

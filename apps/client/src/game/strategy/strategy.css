@@ -1,0 +1,76 @@
+/* Strategy is a self-contained native modal; no gameplay-stage layout changes. */
+.mj-strategy-dialog{
+  --strategy-you:#f4c878;--strategy-rival:#94d3e9;--strategy-ink:#f4e4cd;--strategy-muted:#b7a28b;
+  color:var(--strategy-ink);background:linear-gradient(155deg,#2b1e14,#19120e 68%);
+  border:1px solid #9d7743;border-radius:14px;padding:16px;
+  width:min(520px,calc(100vw - 20px));max-width:none;
+  max-height:min(880px,calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  position:fixed;inset:0;margin:auto;box-shadow:0 22px 65px #000c;
+  overflow:hidden;font:14px/1.35 Georgia,"Times New Roman",serif;
+}
+.mj-strategy-dialog[open]{display:flex;flex-direction:column;gap:10px}
+.mj-strategy-dialog::backdrop{background:#0b0806cf}
+.mj-strategy-dialog *{box-sizing:border-box}
+.mj-strategy-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
+.mj-strategy-heading h2{font-size:26px;font-weight:normal;line-height:1.05;letter-spacing:.035em;margin:0 0 4px}
+.mj-strategy-heading p{font:12px/1.25 system-ui,sans-serif;color:var(--strategy-muted);margin:0}
+.mj-strategy-close{flex:0 0 42px;width:42px;height:42px;border-radius:7px;border:1px solid #aa8251;background:#38251b;color:var(--strategy-ink);font:26px/1 system-ui,sans-serif}
+.mj-strategy-live{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:6px 10px;border:1px solid #7f6548;border-radius:7px;background:#140e0bbf;flex-shrink:0}
+.mj-strategy-live span{font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.03em;color:#e4c7a1}
+.mj-strategy-timer{font-size:19px;line-height:1;font-variant-numeric:tabular-nums;color:#f5d29b}
+.mj-strategy-timer[data-urgent]{color:#ff8978}
+.mj-strategy-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex-shrink:0}
+.mj-strategy-levels button{display:grid;place-content:center;gap:2px;min-height:44px;padding:4px;background:#24180f;border:1px solid #76563d;border-radius:7px;color:#e4d0b6;font:600 13px/1.15 system-ui,sans-serif}
+.mj-strategy-levels small{font:11px/1.1 system-ui,sans-serif;color:#c0ad94}
+.mj-strategy-levels button[aria-pressed="true"]{border-color:#deb372;background:#583b23;box-shadow:inset 0 -2px #d7a76b;color:#fff0cf}
+.mj-strategy-levels button:disabled{opacity:.45;cursor:default}
+.mj-strategy-controls{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-shrink:0}
+.mj-strategy-filters{display:flex;gap:3px;padding:3px;border:1px solid #76583f;background:#120d0a;border-radius:8px}
+.mj-strategy-filters button{background:transparent;border:1px solid transparent;border-radius:5px;color:#c9b49b;font:600 12px/1 system-ui,sans-serif;padding:7px 10px;min-height:34px}
+.mj-strategy-filters button[aria-pressed="true"]{background:#513620;border-color:#a78251;color:#fff0d6}
+.mj-strategy-count{font:11px/1.2 system-ui,sans-serif;text-align:right;color:var(--strategy-muted);white-space:nowrap}
+.mj-strategy-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#a27a4c #21170f;padding-bottom:2px}
+.mj-strategy-legend{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font:600 13px/1.25 system-ui,sans-serif;margin:0 2px 8px}
+.mj-strategy-legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mj-strategy-legend small{font:11px/1.2 system-ui,sans-serif;color:var(--strategy-muted)}
+.mj-strategy-you{color:var(--strategy-you)}
+.mj-strategy-rival{color:var(--strategy-rival)}
+.mj-strategy-legend i{width:10px;height:10px;border:1px solid #3b2717;display:inline-block;background:currentColor;border-radius:50%}
+.mj-strategy-rival i{transform:rotate(45deg);border-radius:1px}
+.mj-strategy-chart{margin:0;border:1px solid #7a5b3c;border-radius:8px;background:#110d0a}
+.mj-strategy-axis{position:sticky;top:0;z-index:1;background:#281c13;border-bottom:1px solid #725238;border-radius:7px 7px 0 0}
+.mj-strategy-axis svg,.mj-strategy-plot{display:block;width:100%;height:auto;overflow:visible}
+.mj-strategy-axis-label,.mj-strategy-cup-caption{font:600 9px system-ui,sans-serif;fill:#bca58b;letter-spacing:.05em}
+.mj-strategy-cup-index{font:700 14px system-ui,sans-serif;fill:#f1d6ad}
+.mj-strategy-round-index{font:12px system-ui,sans-serif;fill:#c6b29a}
+.mj-strategy-grid-row{stroke:#714f36;stroke-opacity:.38;stroke-dasharray:2 4;stroke-width:.6}
+.mj-strategy-grid-column{stroke:#876749;stroke-opacity:.36;stroke-width:.8}
+.mj-strategy-path{fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;opacity:.90}
+.mj-strategy-rival .mj-strategy-path{stroke-dasharray:5 4}
+.mj-strategy-marker{fill:currentColor;stroke:#1b130e;stroke-width:1.4}
+.mj-strategy-empty{padding:14px 10px 20px;border:1px dashed #8a6845;border-radius:8px;text-align:center;background:#160f0c;color:var(--strategy-ink)}
+.mj-strategy-empty-axis{display:flex;justify-content:center;gap:12px;color:#bfa17a;font:700 14px system-ui,sans-serif}
+.mj-strategy-empty-axis span{display:grid;place-items:center;border:1px solid #886a47;border-radius:50%;width:32px;height:32px;background:#312115}
+.mj-strategy-empty p{margin:12px 0 4px}
+.mj-strategy-empty small,.mj-strategy-empty-filter{font:12px/1.4 system-ui,sans-serif;color:var(--strategy-muted)}
+.mj-strategy-empty-filter{margin:8px 2px}
+.mj-strategy-details{border:1px solid #735639;border-radius:7px;margin-top:10px;background:#1d140e;font:12px/1.3 system-ui,sans-serif}
+.mj-strategy-details summary{padding:10px 12px;cursor:pointer;color:#e7cba5}
+.mj-strategy-details ol{list-style:none;padding:0 10px 6px;margin:0}
+.mj-strategy-details li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:5px;align-items:center;border-top:1px solid #5c4530;padding:8px 0}
+.mj-strategy-detail-round,.mj-strategy-details li small{color:var(--strategy-muted);font-size:11px}
+.mj-strategy-footer{flex-shrink:0}
+.mj-strategy-footer button{width:100%;min-height:44px;border:1px solid #c29561;border-radius:8px;background:linear-gradient(#84512d,#49291a);color:#ffebcf;font-weight:bold;letter-spacing:.06em}
+.mj-strategy-dialog button:focus-visible,.mj-strategy-details summary:focus-visible{outline:2px solid #efcc8b;outline-offset:2px}
+@media(max-width:360px){.mj-strategy-dialog{padding:10px;gap:8px}.mj-strategy-heading h2{font-size:23px}.mj-strategy-filters button{padding:7px 8px}.mj-strategy-count{font-size:10px}}
+@media(max-height:480px){.mj-strategy-dialog{padding:10px;gap:6px}.mj-strategy-heading h2{font-size:21px}.mj-strategy-heading p{display:none}.mj-strategy-close{width:34px;height:34px;flex-basis:34px}.mj-strategy-levels button{min-height:36px}.mj-strategy-live{min-height:28px}.mj-strategy-filters button{min-height:30px}.mj-strategy-footer button{min-height:36px}}
+/* Landscape: keep all controls reachable while preserving a taller chart view. */
+@media(max-height:480px) and (min-width:650px){
+  .mj-strategy-dialog[open]{display:grid;grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:12px;width:min(740px,calc(100vw - 20px))}
+  .mj-strategy-heading{grid-column:1;grid-row:1}
+  .mj-strategy-live{grid-column:1;grid-row:2}
+  .mj-strategy-levels{grid-column:1;grid-row:3}
+  .mj-strategy-controls{grid-column:1;grid-row:4;align-self:start;flex-wrap:wrap}
+  .mj-strategy-scroll{grid-column:2;grid-row:1/6}
+  .mj-strategy-footer{grid-column:1;grid-row:5;align-self:end}
+}

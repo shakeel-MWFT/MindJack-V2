@@ -1,0 +1,126 @@
+/* V2-01A: role cues and neutral dealer. Scoped to the approved 2.5D stage.
+   Keep existing stage, rival, cup grid and action dock geometry intact. */
+.mj25-stage[data-turn="hide"] {
+  --mj25-role-color:#f2c779;--mj25-role-border:#c39048;--mj25-role-bg:#352416;
+  --mj25-role-glow:#f5b34836;--mj25-role-button:linear-gradient(#99612e,#53331b);
+}
+.mj25-stage[data-turn="guess"] {
+  --mj25-role-color:#c6edff;--mj25-role-border:#78b3cc;--mj25-role-bg:#162b35;
+  --mj25-role-glow:#6db5dd40;--mj25-role-button:linear-gradient(#31596b,#203746);
+}
+.mj25-stage[data-turn] .mj25-stat[data-active="true"] {
+  border-color:var(--mj25-role-border);box-shadow:inset 0 0 16px var(--mj25-role-glow);
+}
+.mj25-role-chip{color:var(--mj25-role-color);font-size:.76em;letter-spacing:.01em;white-space:nowrap}
+.mj25-stat b{white-space:nowrap}
+.mj25-stage[data-actor="you"] .mj25-turn {
+  display:flex;align-items:center;gap:6px;background:var(--mj25-role-bg);
+  border-color:var(--mj25-role-border);color:var(--mj25-role-color);font-weight:bold;
+  box-shadow:0 3px 12px #0007,0 0 12px var(--mj25-role-glow);letter-spacing:.025em;padding:6px 10px;
+}
+.mj25-turn-prefix{font:700 clamp(8px,2.4cqw,12px)/1.1 system-ui,sans-serif;letter-spacing:.05em;border-right:1px solid var(--mj25-role-border);padding-right:6px;color:#fff3da}
+.mj25-stage[data-actor="you"] .mj25-actions button:not(.mj25-secondary){
+  background:var(--mj25-role-button);border-color:var(--mj25-role-border);color:var(--mj25-role-color)
+}
+.mj25-stage[data-actor="you"] .mj25-selected .mj25-cup-number{background:var(--mj25-role-bg);color:var(--mj25-role-color);box-shadow:0 0 0 2px var(--mj25-role-border)}
+.mj25-stage[data-actor="you"] .mj25-selected .mj25-cup-art{filter:drop-shadow(0 0 5px var(--mj25-role-border))}
+.mj25-stage[data-actor="you"] .mj25-background::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 77%,var(--mj25-role-glow),transparent 60%);
+}
+.mj25-turn-announcement{
+  position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);z-index:7;
+  pointer-events:none;display:grid;justify-items:center;gap:2px;width:min(82%,380px);
+  color:var(--mj25-role-color);background:linear-gradient(90deg,transparent,var(--mj25-role-bg) 20%,var(--mj25-role-bg) 80%,transparent);
+  text-shadow:0 2px 6px #000b;padding:10px 12px;
+  animation:mj25-role-announce 1000ms ease both;
+}
+.mj25-turn-announcement span{font:700 clamp(10px,3cqw,14px)/1.1 system-ui,sans-serif;letter-spacing:.18em}
+.mj25-turn-announcement strong{font-size:clamp(24px,9cqw,44px);letter-spacing:.12em;line-height:1.1}
+@keyframes mj25-role-announce{0%{opacity:0;transform:translate(-50%,-42%) scale(.96)}15%,70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-55%)}}
+
+/* Both hands and cups follow the same 3-second visual timeline:
+   reach #1 0..200, lift 200..460; reach #2 650..850, lift 850..1110;
+   hold until 2300, lower by 2560, retract by 2900. */
+.mj25-dealer-layer{position:absolute;inset:0;z-index:4;pointer-events:none;user-select:none}
+.mj25-hand-anchor{
+  position:absolute;left:var(--mj25-hand-x);top:calc(var(--mj25-cup-rest-top) + 1.8cqw);
+  width:0;height:0;transition:left 220ms ease,top 260ms cubic-bezier(.22,.8,.3,1);
+  --mj25-rest-transform:translateY(0);--mj25-lift-transform:translateY(-8.25cqw);
+}
+.mj25-dealer-right{--mj25-entry-x:24cqw;--mj25-direction:1}
+.mj25-dealer-left{--mj25-entry-x:-24cqw;--mj25-direction:-1}
+.mj25-dealer-grip{position:absolute;inset:0;width:0;height:0;filter:drop-shadow(0 5px 5px #0008)}
+.mj25-dealer-art{
+  position:absolute;left:0;top:0;width:34cqw;height:auto;max-width:none;user-select:none;
+  transform-origin:0 0;
+  /* The contact coordinates refer to the glove sprite; the transform mirrors
+     the right-hand sprite about the cup anchor for the left hand. */
+  transform:scaleX(var(--mj25-direction)) translate(-29%,-72%);
+}
+.mj25-dealer-hide-preview{top:calc(var(--mj25-cup-raised-top) + 1.8cqw)}
+.mj25-dealer-hide-preview .mj25-dealer-grip{animation:mj25-dealer-reach 240ms ease-out both}
+.mj25-dealer-seal .mj25-dealer-grip{animation:mj25-dealer-seal 600ms ease both}
+@keyframes mj25-dealer-reach{from{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}to{opacity:1;transform:translate(0,0)}}
+@keyframes mj25-dealer-seal{0%,45%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}}
+.mj25-dealer-conceal{transition:none;animation:mj25-dealer-sweep 1500ms ease-in-out both}
+@keyframes mj25-dealer-sweep{0%{left:104%;opacity:0}15%{left:90%;opacity:1}64%{left:10%;opacity:1}86%{left:66%;opacity:1}100%{left:106%;opacity:0}}
+
+/* The same keyframes use different transforms on cups and hand anchors. */
+.mj25-phase-reveal .mj25-cup-art{
+  --mj25-rest-transform:translateX(-50%);--mj25-lift-transform:translate(-50%,-42%);
+  transition:none;
+}
+.mj25-dealer-reveal{transition:none}
+.mj25-cup[data-reveal-order="1"] .mj25-cup-art,.mj25-dealer-reveal[data-order="1"]{animation:mj25-lift-first var(--mj25-reveal-duration,3000ms) ease-in-out both}
+.mj25-cup[data-reveal-order="2"] .mj25-cup-art,.mj25-dealer-reveal[data-order="2"]{animation:mj25-lift-second var(--mj25-reveal-duration,3000ms) ease-in-out both}
+@keyframes mj25-lift-first{
+  0%,6.6667%{transform:var(--mj25-rest-transform)}
+  15.3333%,76.6667%{transform:var(--mj25-lift-transform)}
+  85.3333%,100%{transform:var(--mj25-rest-transform)}
+}
+@keyframes mj25-lift-second{
+  0%,28.3333%{transform:var(--mj25-rest-transform)}
+  37%,76.6667%{transform:var(--mj25-lift-transform)}
+  85.3333%,100%{transform:var(--mj25-rest-transform)}
+}
+.mj25-dealer-reveal[data-order="1"] .mj25-dealer-grip{animation:mj25-grip-first var(--mj25-reveal-duration,3000ms) ease-in-out both}
+.mj25-dealer-reveal[data-order="2"] .mj25-dealer-grip{animation:mj25-grip-second var(--mj25-reveal-duration,3000ms) ease-in-out both}
+@keyframes mj25-grip-first{
+  0%{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}
+  6.6667%,85.3333%{opacity:1;transform:translate(0,0)}
+  96.6667%,100%{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}
+}
+@keyframes mj25-grip-second{
+  0%,21.6667%{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}
+  28.3333%,85.3333%{opacity:1;transform:translate(0,0)}
+  96.6667%,100%{opacity:0;transform:translate(var(--mj25-entry-x),-5cqw)}
+}
+.mj25-phase-reveal .mj25-cup[data-reveal-order="1"] .mj25-ball{animation:mj25-reveal-ball-first var(--mj25-reveal-duration,3000ms) linear both}
+.mj25-phase-reveal .mj25-cup[data-reveal-order="2"] .mj25-ball{animation:mj25-reveal-ball-second var(--mj25-reveal-duration,3000ms) linear both}
+@keyframes mj25-reveal-ball-first{0%,10%{opacity:0}15.3333%,76.6667%{opacity:1}85.3333%,100%{opacity:0}}
+@keyframes mj25-reveal-ball-second{0%,31.6667%{opacity:0}37%,76.6667%{opacity:1}85.3333%,100%{opacity:0}}
+@media (orientation:landscape) and (max-height:480px){
+  .mj25-stage[data-actor="you"] .mj25-turn{gap:4px;padding:4px 6px}
+  .mj25-turn-prefix{font-size:7px;padding-right:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mj25-turn-announcement{display:none}
+  .mj25-dealer-layer{display:none}
+  .mj25-phase-reveal .mj25-cup[data-reveal-order] .mj25-cup-art{animation:none!important;transform:translate(-50%,-42%)}
+  .mj25-phase-reveal .mj25-cup[data-reveal-order] .mj25-ball{animation:none!important;opacity:1}
+}
+
+/* Keep turn/result copy above the dealer's grip at every portrait height.
+   The ready screen retains the accepted original label placement. */
+.mj25-stage[data-turn] .mj25-turn,
+.mj25-phase-hide-seal .mj25-turn,
+.mj25-phase-reveal .mj25-turn{
+  top:calc(var(--mj25-cup-raised-top) - 11.5cqw - clamp(38px,11cqw,54px));
+}
+/* Compact standalone gloves: no arm or sleeve extension at any cup. */
+@media (orientation:landscape) and (max-height:480px){
+  .mj25-stage[data-turn] .mj25-turn,.mj25-phase-hide-seal .mj25-turn,.mj25-phase-reveal .mj25-turn{
+    top:calc(var(--mj25-cup-raised-top) - 11.5cqw - 30px);
+  }
+}

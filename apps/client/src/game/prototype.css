@@ -1,0 +1,135 @@
+/* Isolated namespace: no overrides to the existing app/game screens. */
+/* Step 4A — full-height portrait viewport, with safe areas inside the scene.
+   The desktop frame remains portrait; it is not stretched to landscape. */
+.mj25-shell {
+  --mj-cream:#efdbb9; --mj-brass:#b78b48; --mj-dark:#21150f;
+  position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);
+  place-items:center;overflow:hidden;
+  background:#100b08;color:var(--mj-cream);font-family:Georgia,"Times New Roman",serif;
+}
+.mj25-stage {
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  width:min(100%,580px,calc(100dvh * .62));height:100dvh;
+  background:#21150f;box-shadow:0 22px 85px #000a;
+  --mj25-safe-top:env(safe-area-inset-top,0px);
+  --mj25-safe-bottom:env(safe-area-inset-bottom,0px);
+  --mj25-inset:clamp(10px,3cqw,18px);
+  /* All stage percentages now derive from its real size (not 2:3 artwork). */
+  --mj25-table-edge:56cqh;
+  --mj25-cup-row-height:26cqw;
+  --mj25-dock-reserve:max(108px,23cqw);
+  --mj25-cup-row-top:min(70cqh,calc(100cqh - var(--mj25-safe-bottom) - var(--mj25-dock-reserve) - var(--mj25-cup-row-height) - 10px));
+  /* Five columns over 96% of the stage; image width is 112% of a column.
+     The cup image is 1312×1199, so its box height is about 19.65cqw. */
+  --mj25-cup-rest-top:calc(var(--mj25-cup-row-top) + var(--mj25-cup-row-height) * .82 - 19.65cqw);
+  --mj25-cup-raised-top:calc(var(--mj25-cup-rest-top) - 8.25cqw);
+}
+.mj25-stage,.mj25-stage *{box-sizing:border-box}
+@media (max-width:600px) and (orientation:portrait){
+  .mj25-stage{width:100%;box-shadow:none}
+}
+.mj25-background{position:absolute;inset:0;background:url('/mindjack-art/saloon-background.png') center/cover no-repeat;z-index:0}
+.mj25-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(#100b08c9,transparent 23%,transparent 74%,#100b08b0);pointer-events:none;z-index:2}
+/* Keep the hands on the back edge of the table; scale from the available
+   character space so the HUD does not cover the rival's face. */
+.mj25-rival{position:absolute;height:min(82cqw,calc(var(--mj25-table-edge) - var(--mj25-safe-top) - 18cqw));width:auto;max-width:none;left:50%;bottom:calc(100cqh - var(--mj25-table-edge));transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none}
+.mj25-hud{position:absolute;top:calc(var(--mj25-safe-top) + 8px);left:var(--mj25-inset);right:var(--mj25-inset);z-index:5}
+.mj25-brand{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin-bottom:6px}
+.mj25-brand h1{text-align:center;font-size:clamp(17px,5cqw,28px);letter-spacing:.12em;margin:0;text-shadow:0 2px 4px #000;line-height:1.1}
+.mj25-brand button,.mj25-brand a{display:grid;place-items:center;width:44px;height:44px;background:#21150fd9;color:var(--mj-cream);border:1px solid #99744780;border-radius:6px;font-size:25px;text-decoration:none;line-height:1}
+.mj25-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:clamp(4px,1.4cqw,8px);align-items:stretch}
+.mj25-stat,.mj25-clock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:clamp(5px,1.3cqw,8px) 3px;background:#21150fe8;border:1px solid #96744999;border-radius:6px;min-width:0;min-height:clamp(62px,14cqw,77px)}
+.mj25-stat b{font-size:clamp(12px,3.3cqw,17px);letter-spacing:.06em;line-height:1.1}
+.mj25-hearts{display:flex;gap:clamp(1px,.4cqw,2px);line-height:1;font-size:clamp(13px,4.15cqw,22px)}
+.mj25-live{color:#df6557}.mj25-lost{color:#6d4b43}
+.mj25-stat small,.mj25-clock small{font-size:clamp(10px,2.65cqw,13px);line-height:1.15}
+.mj25-round-meta{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;text-align:center}
+.mj25-round-meta span{white-space:nowrap}
+.mj25-clock strong{font:700 clamp(23px,6.7cqw,36px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.mj25-clock .mj25-urgent{color:#ff7c69}
+.mj25-turn{position:absolute;top:max(calc(var(--mj25-table-edge) + 4px),calc(var(--mj25-cup-row-top) - 16cqw));left:50%;transform:translateX(-50%);max-width:92%;padding:7px 12px;white-space:nowrap;background:#21150fe8;border:1px solid #b78b4880;border-radius:5px;font-size:clamp(12px,3.6cqw,18px);text-transform:uppercase;letter-spacing:.06em;z-index:5;text-shadow:0 1px 2px #000}
+.mj25-cups{position:absolute;top:var(--mj25-cup-row-top);left:2%;right:2%;height:var(--mj25-cup-row-height);display:grid;grid-template-columns:repeat(var(--mj25-cup-count,5),minmax(0,calc(96cqw / var(--mj25-max-cups,5))));justify-content:center;gap:0;z-index:4}
+.mj25-cup{position:relative;display:block;min-width:0;border:0;background:transparent;color:var(--mj-cream);padding:0;touch-action:manipulation;isolation:isolate}
+.mj25-cup:disabled{opacity:1;cursor:default}
+.mj25-cup:focus-visible{outline:2px solid var(--mj-brass);outline-offset:-2px;border-radius:8px}
+.mj25-cup-art{position:absolute;width:112%;max-width:none;left:50%;bottom:18%;transform:translateX(-50%);transition:transform 200ms ease,filter 200ms ease;pointer-events:none;z-index:3}
+.mj25-shadow{position:absolute;left:13%;right:13%;bottom:21%;height:11%;border-radius:50%;background:#0008;filter:blur(4px);z-index:0}
+.mj25-ball{position:absolute;left:50%;width:95%;max-width:none;bottom:15%;transform:translateX(-50%);pointer-events:none;z-index:1}
+.mj25-raised .mj25-cup-art{transform:translate(-50%,-36%);filter:drop-shadow(0 0 5px #eed38a8c)}
+.mj25-guessed .mj25-cup-number{color:#fff;background:#7b4528}
+.mj25-cup-number{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#21150fc2;border-radius:50%;width:clamp(18px,5cqw,28px);height:clamp(18px,5cqw,28px);display:grid;place-items:center;font-size:clamp(11px,3cqw,16px)}
+.mj25-dock{position:absolute;bottom:calc(var(--mj25-safe-bottom) + clamp(10px,2.6cqw,16px));left:var(--mj25-inset);right:var(--mj25-inset);z-index:6;text-align:center}
+.mj25-dock p{font-size:clamp(13px,3.4cqw,17px);line-height:1.2;min-height:1.2em;margin:0 0 8px;text-shadow:0 2px 4px #000}
+.mj25-actions{display:grid;grid-template-columns:1.5fr 1fr;gap:2.2cqw}
+.mj25-actions button,.mj25-back{min-height:clamp(46px,11cqw,60px);padding:6px;background:linear-gradient(#975635,#582e21);border:1px solid #bc8e55;border-radius:8px;color:#fff0d7;font-weight:bold;letter-spacing:.04em;font-size:clamp(13px,3.6cqw,19px);touch-action:manipulation}
+.mj25-actions button.mj25-secondary,.mj25-back{background:#2d1d14e6}
+.mj25-actions button:disabled{opacity:.55}
+.mj25-note{display:block;margin-top:7px;font:clamp(9px,2.15cqw,12px)/1.2 system-ui,sans-serif;letter-spacing:.1em;color:#d8bea0}
+.mj25-overlay{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:6cqw;background:#0c0806c9}
+.mj25-strategy{width:100%;max-height:87%;overflow:auto;padding:4cqw;background:#21150f;border:1px solid #b78b48;border-radius:10px;color:var(--mj-cream);font-size:3.8cqw}
+.mj25-dialog-head{display:flex;justify-content:space-between;align-items:center}.mj25-dialog-head h2{margin:0;font-size:6cqw}
+.mj25-dialog-head button{border:1px solid #a4804a;border-radius:4px;color:var(--mj-cream);background:#382316;font-size:6cqw;width:9cqw;height:9cqw;line-height:1}
+.mj25-history{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:4cqw 0}.mj25-history ol{margin:2cqw 0;padding-left:5cqw}
+.mj25-strategy p{margin:3cqw 0}.mj25-back{width:100%}
+@media(prefers-reduced-motion:reduce){.mj25-cup-art{transition:none}}
+
+/* Step 3A — opening toss, role selection and automatic round transition. */
+.mj25-actions{grid-template-columns:1fr 1.5fr}
+.mj25-round-countdown{display:flex;align-items:center;justify-content:center;gap:1.5cqw;min-height:clamp(46px,11cqw,60px);padding:6px;background:#21150fe8;border:1px solid #bc8e55;border-radius:8px;color:#fff0d7;font-weight:bold;font-size:clamp(12px,3.6cqw,19px)}
+.mj25-round-countdown strong{font-size:5cqw;font-variant-numeric:tabular-nums;color:#f4c87a}
+.mj25-toss-overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:9;background:#100b08b3;padding:6cqw}
+.mj25-toss-panel{width:100%;max-width:90%;padding:5cqw 4cqw;text-align:center;background:#21150ff5;border:1px solid #b78b48;border-radius:10px;box-shadow:0 12px 35px #0008;color:var(--mj-cream)}
+.mj25-toss-panel h2{font-size:5.4cqw;margin:4cqw 0 1cqw;line-height:1.15}
+.mj25-toss-panel p{font-size:3.7cqw;margin:2cqw 0 4cqw}
+.mj25-coin,.mj25-coin-result{position:relative;display:grid;place-items:center;width:20cqw;height:20cqw;margin:0 auto;border-radius:50%;font-size:3.5cqw;font-weight:bold;letter-spacing:.06em}
+.mj25-coin{transform-style:preserve-3d}
+.mj25-coin span,.mj25-coin-result{color:#3b2310;background:radial-gradient(circle at 30% 25%,#f6d995,#b47b38 70%,#795122);border:2px solid #e1bd73;box-shadow:inset 0 0 0 1.2cqw #a77537,inset 0 0 0 1.5cqw #e1bd73,0 4px 10px #0008}
+.mj25-coin span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;backface-visibility:hidden}
+.mj25-coin span:last-child{transform:rotateY(180deg)}
+.mj25-coin-flip{animation:mj25-toss-flip 600ms ease-in-out infinite}
+@keyframes mj25-toss-flip{0%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4cqw) rotateY(540deg)}100%{transform:translateY(0) rotateY(1080deg)}}
+.mj25-role-buttons{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+.mj25-role-buttons button{min-height:11cqw;border:1px solid #bc8e55;border-radius:7px;color:#fff0d7;background:linear-gradient(#975635,#582e21);font-size:4cqw;font-weight:bold}
+@media(prefers-reduced-motion:reduce){.mj25-coin-flip{animation:none}}
+
+/* Step 4 — cup movement. V2-01A dealer motion is in dealer.css. */
+.mj25-cup-art{transition:transform 260ms cubic-bezier(.22,.8,.3,1),filter 180ms ease}
+.mj25-raised .mj25-cup-art{transform:translate(-50%,-42%)}
+.mj25-ball{bottom:19%;animation:mj25-ball-appear 260ms ease both}
+.mj25-selected .mj25-cup-number{background:#a16e35;color:#fff1d4;box-shadow:0 0 0 1px #f6d69a}
+.mj25-phase-guess .mj25-selected .mj25-cup-art{transform:translate(-50%,-3%);filter:drop-shadow(0 0 5px #edcc7f)}
+.mj25-seal-ball .mj25-ball{animation:mj25-ball-cover 260ms ease both}
+@keyframes mj25-ball-appear{0%,30%{opacity:0}100%{opacity:1}}
+@keyframes mj25-ball-cover{0%,40%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .mj25-cup-art,.mj25-ball{animation:none!important;transition:none!important}
+  .mj25-seal-ball .mj25-ball{display:none}
+}
+/* The player's ball slides onto the chosen slot as their cup is lifted. */
+.mj25-phase-hide .mj25-ball{animation:mj25-ball-place 260ms cubic-bezier(.2,.75,.25,1) both}
+@keyframes mj25-ball-place{from{opacity:0;transform:translate(-12%,45%)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Short portrait phones: reserve room above the face and for the lifted cup. */
+@media (orientation:portrait) and (max-height:650px){
+  .mj25-rival{height:min(82cqw,calc(var(--mj25-table-edge) - var(--mj25-safe-top) - 23cqw))}
+  .mj25-turn{top:min(calc(var(--mj25-table-edge) + 4px),calc(var(--mj25-cup-row-top) - 18cqw))}
+}
+
+/* Compact portrait-in-landscape fallback. No vertical scrolling or stretched art. */
+@media (orientation:landscape) and (max-height:480px){
+  .mj25-stage{--mj25-dock-reserve:88px;--mj25-cup-row-height:23cqw}
+  .mj25-hud{top:3px}
+  .mj25-brand{grid-template-columns:32px minmax(0,1fr) 32px;margin-bottom:3px}
+  .mj25-brand button,.mj25-brand a{width:32px;height:32px;font-size:20px}
+  .mj25-brand h1{font-size:15px}
+  .mj25-stat,.mj25-clock{min-height:43px;padding:3px 1px;gap:1px}
+  .mj25-stat b{font-size:10px}.mj25-hearts{font-size:11px}
+  .mj25-stat small,.mj25-clock small{font-size:8px}.mj25-clock strong{font-size:19px}
+  .mj25-rival{height:min(82cqw,calc(var(--mj25-table-edge) - 21cqw))}
+  .mj25-turn{top:min(calc(var(--mj25-table-edge) - 4cqw),calc(var(--mj25-cup-row-top) - 13cqw));font-size:10px;padding:4px 7px}
+  .mj25-dock{bottom:calc(var(--mj25-safe-bottom) + 5px)}
+  .mj25-dock p{font-size:11px;margin-bottom:4px}
+  .mj25-actions button,.mj25-round-countdown{min-height:36px;font-size:11px;padding:4px}
+  .mj25-note{font-size:8px;margin-top:3px}
+  .mj25-cup-number{width:16px;height:16px;font-size:10px}
+}

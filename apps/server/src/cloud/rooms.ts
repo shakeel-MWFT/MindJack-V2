@@ -43,9 +43,24 @@ export class CloudRooms{
  async poll(code:string,id:string){return this.mutate(code,id,s=>s.getSnapshot(id)?ok:missing());}
  async leave(code:string,id:string){return this.mutate(code,id,s=>s.leave(id));}
  async disconnect(code:string,id:string){return this.mutate(code,id,s=>{s.disconnect(id);return ok;});}
+ /** HTTP requests carry both the issued session token and a generation-specific
+  * binding. Validate both inside the same CAS transaction (not in the client). */
+ async httpAction(token:unknown,id:unknown,action:unknown,value:unknown):Promise<Result<undefined>>{
+  if(!validToken(token)||typeof id!=="string"||!/^http:[A-Za-z0-9_-]{43}$/.test(id))return result(missing());
+  const code=token.slice(0,6);
+  return this.mutate(code,id,s=>{
+   switch(action){
+    case "poll":return s.getSnapshot(id)?ok:missing();
+    case "ready":return s.ready(id,value);
+    case "command":return s.command(id,value);
+    case "leave":return s.leave(id);
+    default:return fail("BAD_COMMAND","Invalid room action.");
+   }
+  },false,token);
+ }
  /** Rehydrate and replay elapsed server deadlines at their original time, never
   * at the reconnect time. No timer depends on a function instance surviving. */
- private async mutate<T>(code:string,id:string,action:(s:RoomService)=>Reply<T>,lobby=false):Promise<Result<T>>{
+ private async mutate<T>(code:string,id:string,action:(s:RoomService)=>Reply<T>,lobby=false,credential?:string):Promise<Result<T>>{
   if(!validCode(code))return result(missing());
   for(let attempt=0;attempt<12;attempt++){
    const raw=await this.store.read(code);if(raw===null)return result(missing());
@@ -56,7 +71,11 @@ export class CloudRooms{
    const seen=stored.seen;
    // Unauthorized polling/actions cannot alter a room. Resumes and joins are
    // validated by the room service; stale sockets cannot reclaim a seat.
-   if(!lobby&&!stored.room.players.some(p=>p?.socketId===id))return result(missing());
+   if(!lobby&&!stored.room.players.some(p=>p?.socketId===id&&(credential===undefined||p.token===credential))){
+    const owner=credential?stored.room.players.find(p=>p?.token===credential):null;
+    if(owner)return result(owner.socketId?fail("SESSION_REPLACED","This room was opened in another session."):fail("RECONNECT_REQUIRED","Connection expired. Reconnect to resume."));
+    return result(missing());
+   }
    for(let step=0;step<128;step++){
     const room=service.exportRoom(code);if(!room)break;
     const deadlines:number[]=[];
@@ -74,8 +93,10 @@ export class CloudRooms{
    }
    clock=now;
    const before=service.exportRoom(code);
-   const reply=before?action(service):missing();
+   let reply=before?action(service):missing();
    const after=service.exportRoom(code);
+   if(credential&&!reply.ok&&reply.code==="INVALID_SESSION"&&after?.players.some(p=>p?.token===credential&&p.socketId===null))
+    reply=fail("RECONNECT_REQUIRED","Connection expired. Reconnect to resume.");
    if(after){
     for(const seat of seats){
      const p=after.players[seat],previous=before?.players[seat];

@@ -21,7 +21,7 @@ try{
  // Only the external third-party packages are needed. The build's metafile
  // guard rejects imports of any workspace package or first-party source.
  await symlink(join(root,"node_modules"),join(dir,"node_modules"),process.platform==="win32"?"junction":"dir");
- for(const name of ["health","socket-io"]){
+ for(const name of ["health","socket-io","rooms"]){
   const source=await readFile(join(root,"api",name+".ts"),"utf8");
   const {code}=await transform(source,{loader:"ts",format:"esm",target:"node24"});
   await writeFile(join(dir,"api",name+".js"),code);
@@ -35,6 +35,7 @@ try{
   if(command==="PING")return Response.json({result:"PONG"});
   if(command==="GET")return Response.json({result:mock.get(args[0])??null});
   if(command==="EVAL"){
+   if(args[0].includes("INCR"))return Response.json({result:1});
    const [,count,key,hasBefore,before,hasNext,next]=args;assert.equal(count,1);
    if((mock.get(key)??null)!==(hasBefore==="0"?null:before))return Response.json({result:0});
    if(hasNext==="0")mock.delete(key);else mock.set(key,next);
@@ -59,6 +60,21 @@ try{
  const ready=await Promise.all([a.timeout(3000).emitWithAck("room:ready",0),b.timeout(3000).emitWithAck("room:ready",0)]);
  assert.ok(ready.every(r=>r.ok));
  console.log("PASS compiled Socket.IO wrapper: actual two-client create, join, ready via mock Redis");
+ const httpHandler=(await load("rooms")).default;
+ const urls=[await listen(createServer(httpHandler)),await listen(createServer(httpHandler))];
+ const post=async(index,action,auth={},value)=>{const r=await fetch(urls[index],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...auth,value})});return {status:r.status,body:await r.json()};};
+ const h=(await post(0,"create")).body;assert.equal(h.reply.ok,true);
+ const g=(await post(1,"join",{},h.reply.data.room.code)).body;assert.equal(g.reply.ok,true);
+ const authH={token:h.reply.data.token,binding:h.binding},authG={token:g.reply.data.token,binding:g.binding};
+ assert.equal((await post(1,"poll",{token:authG.token,binding:authH.binding})).body.reply.ok,false);
+ assert.ok((await post(0,"ready",authH,0)).body.reply.ok);
+ assert.ok((await post(1,"ready",authG,0)).body.reply.ok);
+ const resumed=(await post(1,"resume",{token:authH.token})).body;assert.ok(resumed.reply.ok);
+ assert.notEqual(resumed.binding,authH.binding);
+ assert.equal((await post(0,"poll",authH)).body.reply.code,"SESSION_REPLACED");
+ assert.equal((await post(1,"poll",{token:authH.token,binding:resumed.binding})).body.snapshot.seat,0);
+ console.log("PASS compiled HTTPS wrapper: two instances, room creation, join, ready, session authentication and resume");
+
 }finally{
  for(const s of sockets)s.disconnect();
  await Promise.all(servers.map(s=>new Promise(r=>s.close(r))));

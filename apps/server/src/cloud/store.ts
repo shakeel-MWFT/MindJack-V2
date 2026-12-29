@@ -34,5 +34,11 @@ export class RedisRoomStore implements RoomStore {
   const result=await this.execute(["EVAL",CAS,1,this.prefix+code,previous===null?"0":"1",previous??"",next===null?"0":"1",next??""]);
   return result===1;
  }
+ /** Fixed-window IP budget shared across instances. The caller hashes IPs
+  * before constructing a key. No raw IP is stored. */
+ async allowHttp(key:string,limit:number){
+  const script="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],10) end; if n<=tonumber(ARGV[1]) then return 1 else return 0 end";
+  return (await this.execute(["EVAL",script,1,this.prefix+"http-rate:"+key,limit]))===1;
+ }
  async health(){return await this.execute(["PING"])==="PONG";}
 }

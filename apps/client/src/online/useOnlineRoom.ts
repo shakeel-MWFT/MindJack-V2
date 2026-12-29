@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from "react";
+import {useHttpOnlineRoom} from "./useHttpOnlineRoom";
 import {io,type Socket} from "socket.io-client";
 import type {ClientEvents,ServerEvents,RoomSnapshot,Reply,Session,OnlineCommand} from "@mindjack/shared";
 
@@ -8,7 +9,7 @@ const KEY="mindjack-private-session-v1";
 function readToken(){try{return sessionStorage.getItem(KEY);}catch{return null;}}
 function saveToken(token:string|null){try{if(token)sessionStorage.setItem(KEY,token);else sessionStorage.removeItem(KEY);}catch{/* tab can still play */}}
 
-export function useOnlineRoom(){
+function useSocketOnlineRoom(){
  const socketRef=useRef<ConnectionSocket|null>(null),token=useRef<string|null>(null);
  const [room,setRoom]=useState<RoomSnapshot|null>(null);
  const [connection,setConnection]=useState<Connection>("connecting");
@@ -85,3 +86,7 @@ export function useOnlineRoom(){
  const reconnect=()=>{setError("");setConnection("connecting");const socket=socketRef.current;if(socket){socket.disconnect();socket.connect();}};
  return {room,connection,error,busy,now:clock+offset,create,join,ready,command,leave,reconnect};
 }
+
+// Direct HTTPS requests are the Vercel default while the hosted WebSocket
+// upgrade route is being validated. Local development retains Socket.IO.
+export const useOnlineRoom=import.meta.env.MODE==="vercel"&&import.meta.env.VITE_VERCEL_ONLINE_TRANSPORT!=="websocket"?useHttpOnlineRoom:useSocketOnlineRoom;

@@ -6,7 +6,12 @@ const base=process.env.MINDJACK_URL||"http://127.0.0.1:3000";
 try{
  const a=await browser.newPage({viewport:{width:440,height:956},reducedMotion:"reduce"});
  const b=await browser.newPage({viewport:{width:320,height:568},reducedMotion:"reduce"});
- const errors=[];for(const p of [a,b])p.on("pageerror",e=>errors.push(e.message));
+ const errors=[];let httpCalls=0,socketCalls=0;
+ for(const p of [a,b]){
+  p.on("pageerror",e=>errors.push(e.message));
+  p.on("request",r=>{if(new URL(r.url()).pathname==="/api/rooms")httpCalls++;});
+  p.on("websocket",()=>socketCalls++);
+ }
  await Promise.all([a.goto(base),b.goto(base)]);
  await a.getByRole("button",{name:"With friends",exact:true}).click();
  await b.getByRole("button",{name:"Join room",exact:true}).click();
@@ -59,6 +64,11 @@ try{
  await hider.getByText("You win by forfeit",{exact:true}).waitFor({timeout:5000});
  await guesser.getByRole("button",{name:"Play vs computer"}).waitFor();
  assert.deepEqual(errors,[]);
+ if(process.env.MINDJACK_EXPECT_HTTP==="1"){
+  assert.ok(httpCalls>=10,"expected HTTPS room requests");
+  assert.equal(socketCalls,0,"Vercel default must not depend on WebSocket upgrades");
+  console.log("PASS browser used HTTPS /api/rooms, no WebSocket attempts");
+ }
  console.log("PASS two browsers create/join/ready, seat-private selection, continuous strategy timer, reconnect, score mirroring, role rotation and forfeit");
  await a.close();await b.close();
 }finally{await browser.close();}

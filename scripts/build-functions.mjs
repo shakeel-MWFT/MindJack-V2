@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const result=await build({
  absWorkingDir:root,
- entryPoints:{health:"apps/server/src/cloud/entrypoints/health.ts","socket-io":"apps/server/src/cloud/entrypoints/socket-io.ts"},
+ entryPoints:{rooms:"apps/server/src/cloud/entrypoints/rooms.ts",health:"apps/server/src/cloud/entrypoints/health.ts","socket-io":"apps/server/src/cloud/entrypoints/socket-io.ts"},
  outdir:"apps/server/generated",
  outExtension:{".js":".mjs"},
  bundle:true,platform:"node",format:"esm",target:"node24",
